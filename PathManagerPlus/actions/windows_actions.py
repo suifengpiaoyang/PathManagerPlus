@@ -37,7 +37,7 @@ def open_directory(directory):
 
 
 def open_console(directory):
-    os.system(f'start /D "{directory}"')
+    subprocess.run(f'start /D "{directory}"', shell=True)
 
 
 def open_ftp(ftp_url):

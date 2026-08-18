@@ -1,7 +1,6 @@
 from PySide6.QtCore import (
     Signal,
     QDataStream,
-    QByteArray,
     QIODevice,
     Qt
 )
@@ -10,7 +9,6 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QTreeWidget,
     QTreeWidgetItem,
-    QAbstractItemView,
     QLineEdit,
     QPlainTextEdit
 )

@@ -3,7 +3,6 @@ import os
 import subprocess
 import shutil
 
-from pathlib import Path
 from ..settings import PROJECT_PATH
 
 

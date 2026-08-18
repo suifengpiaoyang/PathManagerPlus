@@ -1,16 +1,11 @@
 import os
 import sys
-import webbrowser
-import subprocess
 import platform
 from pathlib import Path
 from copy import deepcopy
 
 from PySide6.QtGui import (
     QIcon,
-    QKeySequence,
-    QFont,
-    QShortcut,
     QAction
 )
 from PySide6.QtWidgets import (
@@ -20,11 +15,9 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QMenu,
-    QWidget,
     QFileDialog,
     QInputDialog,
     QDialog,
-    QLineEdit,
     QLabel
 )
 from PySide6.QtCore import Qt, Signal, QTimer
