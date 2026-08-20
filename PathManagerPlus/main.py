@@ -622,7 +622,7 @@ class MainWindow(QMainWindow):
             row_count = self.ui.listWidget.count()
             basename = os.path.basename(Path(path))
             item_data = get_data_format('item')
-            item_data['name'] = basename
+            item_data['name'] = basename  # type: ignore
             item_data['path'] = path
             item_id = self.data.add_item(item_data, node_id)
             item = QListWidgetItem(basename)
