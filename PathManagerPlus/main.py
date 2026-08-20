@@ -105,10 +105,10 @@ class ConfigForm(QDialog):
         self.ui = Ui_ConfigForm()
         self.ui.setupUi(self)
         self.setWindowFlags(
-            Qt.WindowType.WindowType.Window |
-            Qt.WindowType.WindowType.WindowMinimizeButtonHint |
-            Qt.WindowType.WindowType.WindowMaximizeButtonHint |
-            Qt.WindowType.WindowType.WindowCloseButtonHint
+            Qt.WindowType.Window |
+            Qt.WindowType.WindowMinimizeButtonHint |
+            Qt.WindowType.WindowMaximizeButtonHint |
+            Qt.WindowType.WindowCloseButtonHint
         )
 
         self.has_edited = False
