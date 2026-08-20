@@ -105,10 +105,10 @@ class ConfigForm(QDialog):
         self.ui = Ui_ConfigForm()
         self.ui.setupUi(self)
         self.setWindowFlags(
-            Qt.WindowType.Window |
-            Qt.WindowType.WindowMinimizeButtonHint |
-            Qt.WindowType.WindowMaximizeButtonHint |
-            Qt.WindowType.WindowCloseButtonHint
+            Qt.WindowType.WindowType.Window |
+            Qt.WindowType.WindowType.WindowMinimizeButtonHint |
+            Qt.WindowType.WindowType.WindowMaximizeButtonHint |
+            Qt.WindowType.WindowType.WindowCloseButtonHint
         )
 
         self.has_edited = False
@@ -216,10 +216,10 @@ class AddPathForm(QDialog):
         self.ui = Ui_AddPathForm()
         self.ui.setupUi(self)
         self.setWindowFlags(
-            Qt.Window |
-            Qt.WindowMinimizeButtonHint |
-            Qt.WindowMaximizeButtonHint |
-            Qt.WindowCloseButtonHint
+            Qt.WindowType.Window |
+            Qt.WindowType.WindowMinimizeButtonHint |
+            Qt.WindowType.WindowMaximizeButtonHint |
+            Qt.WindowType.WindowCloseButtonHint
         )
 
         # set gui icon
