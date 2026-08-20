@@ -163,11 +163,11 @@ class ConfigForm(QDialog):
         if system == 'Windows':
             program_type = 'Program (*.exe)'
         else:
-            program_type = None
+            program_type = ''
         path, _ = QFileDialog.getOpenFileName(
             self,
             '选择编辑器',
-            None,
+            '',
             program_type
         )
         if not path:
@@ -616,6 +616,7 @@ class MainWindow(QMainWindow):
         node = self.ui.treeWidget.currentItem()
         node_id = node.data(0, Qt.ItemDataRole.UserRole)
         self.ui.listWidget.clearSelection()
+        item = None
         for QUrl in urllist:
             path = QUrl.toLocalFile()
             row_count = self.ui.listWidget.count()
@@ -628,8 +629,9 @@ class MainWindow(QMainWindow):
             item.setData(Qt.ItemDataRole.UserRole, item_id)
             self.ui.listWidget.addItem(item)
             item.setSelected(True)
-        self.listwidget_left_click(item)
-        self.ui.listWidget.setCurrentItem(item)
+        if item:
+            self.listwidget_left_click(item)
+            self.ui.listWidget.setCurrentItem(item)
         self.ui.listWidget.setFocus(Qt.FocusReason.OtherFocusReason)
         self.window().activateWindow()
         self.set_has_edited()
@@ -754,9 +756,9 @@ class MainWindow(QMainWindow):
         if item_count > 0:
             item = self.ui.treeWidget.topLevelItem(0)
             self.ui.treeWidget.setFocus()
-            item.setSelected(True)
-            item.setExpanded(True)
-            # self.tree_item_click(item, 0)
+            if item:
+                item.setSelected(True)
+                item.setExpanded(True)
 
     def render_node(self, node_id):
         node = self.data['nodes'][node_id]
@@ -920,6 +922,7 @@ class MainWindow(QMainWindow):
         # node = self.ui.treeWidget.currentItem()
         # node_id = node.data(0, Qt.ItemDataRole.UserRole)
         self.ui.listWidget.clearSelection()
+        item = None
         for _item in items:
             item_data = deepcopy(self.get_listwidget_item_data(_item))
             node_id = item_data['parent_id']
@@ -928,8 +931,9 @@ class MainWindow(QMainWindow):
             item.setData(Qt.ItemDataRole.UserRole, item_id)
             self.ui.listWidget.addItem(item)
             item.setSelected(True)
-        self.listwidget_left_click(item)
-        self.ui.listWidget.setCurrentItem(item)
+        if item:
+            self.listwidget_left_click(item)
+            self.ui.listWidget.setCurrentItem(item)
         self.ui.listWidget.setFocus(Qt.FocusReason.OtherFocusReason)
         self.window().activateWindow()
         self.set_has_edited()
