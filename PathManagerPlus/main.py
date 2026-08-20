@@ -731,10 +731,12 @@ class MainWindow(QMainWindow):
                 self.ui.statusBar.show()
 
     def add_context_menu(self):
-        self.ui.listWidget.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.ui.listWidget.setContextMenuPolicy(
+            Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.listWidget.customContextMenuRequested.connect(
             self.show_context_menu)
-        self.ui.treeWidget.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.ui.treeWidget.setContextMenuPolicy(
+            Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.treeWidget.customContextMenuRequested.connect(
             self.show_tree_context_menu)
 
@@ -1092,7 +1094,8 @@ class MainWindow(QMainWindow):
             self,
             '警告',
             '你确定要删除该节点和所有字节点，以及全部相关的数据？',
-            QMessageBox.Yes | QMessageBox.Cancel
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.Cancel
         )
         if flag != QMessageBox.StandardButton.Yes:
             return
@@ -1236,7 +1239,9 @@ class MainWindow(QMainWindow):
                 self,
                 '警告',
                 '当前数据善未保存，是否要保存数据？',
-                QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel
+                QMessageBox.StandardButton.Yes |
+                QMessageBox.StandardButton.No |
+                QMessageBox.StandardButton.Cancel
             )
             if flag == QMessageBox.StandardButton.Yes:
                 # 保存关闭
