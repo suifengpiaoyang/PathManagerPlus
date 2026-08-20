@@ -105,10 +105,10 @@ class ConfigForm(QDialog):
         self.ui = Ui_ConfigForm()
         self.ui.setupUi(self)
         self.setWindowFlags(
-            Qt.Window |
-            Qt.WindowMinimizeButtonHint |
-            Qt.WindowMaximizeButtonHint |
-            Qt.WindowCloseButtonHint
+            Qt.WindowType.Window |
+            Qt.WindowType.WindowMinimizeButtonHint |
+            Qt.WindowType.WindowMaximizeButtonHint |
+            Qt.WindowType.WindowCloseButtonHint
         )
 
         self.has_edited = False
@@ -149,7 +149,6 @@ class ConfigForm(QDialog):
         self.ui.hideToolbar.toggled.connect(self.handle_hide_toolbar)
         self.ui.hideStatusBar.toggled.connect(self.handle_hide_statusbar)
         self.ui.lineEditEditorName.textChanged.connect(self.change_name)
-
 
     def open_path(self):
         # 不可能不存在 PROJECT_PATH，这里就不加判断代码了。
@@ -435,7 +434,7 @@ class MainWindow(QMainWindow):
                 or text in path.lower()\
                     or text in comment.lower():
                 item = QListWidgetItem(name)
-                item.setData(Qt.UserRole, item_id)
+                item.setData(Qt.ItemDataRole.UserRole, item_id)
                 self.ui.listWidget.addItem(item)
                 result_count += 1
 
@@ -554,13 +553,13 @@ class MainWindow(QMainWindow):
         node = self.ui.treeWidget.currentItem()
         if not node:
             return
-        node_id = node.data(0, Qt.UserRole)
+        node_id = node.data(0, Qt.ItemDataRole.UserRole)
         item_id = self.data.add_item(payload, node_id)
         # 更新 listWidget 的 UI
         self.tree_item_click(node)
         row_count = self.ui.listWidget.count()
         last_item = self.ui.listWidget.item(row_count - 1)
-        # last_item_id = last_item.data(Qt.UserRole)
+        # last_item_id = last_item.data(Qt.ItemDataRole.UserRole)
         # last_item_data = self.data['items'][last_item_id]
         # print(last_item_data)
         self.ui.listWidget.setFocus()
@@ -574,7 +573,7 @@ class MainWindow(QMainWindow):
         ids = payload['ids']
         if not tree_node or len(ids) == 0:
             return
-        tree_node_id = tree_node.data(0, Qt.UserRole)
+        tree_node_id = tree_node.data(0, Qt.ItemDataRole.UserRole)
         # 在实际情况中，操作上不可能两个不同 parent_id 的
         # 进行一起拖动，所以如果是同一个树节点上进行将 listWidget
         # 的项拖动到原来节点，就作为无效操作。
@@ -599,7 +598,7 @@ class MainWindow(QMainWindow):
         darg_item = payload['drag_item']
         start_row = payload['start_row']
         end_row = payload['end_row']
-        item_id = item.data(Qt.UserRole)
+        item_id = item.data(Qt.ItemDataRole.UserRole)
         item_data = self.data['items'][item_id]
         parent_id = item_data['parent_id']
 
@@ -615,7 +614,7 @@ class MainWindow(QMainWindow):
 
     def external_items_drop(self, urllist):
         node = self.ui.treeWidget.currentItem()
-        node_id = node.data(0, Qt.UserRole)
+        node_id = node.data(0, Qt.ItemDataRole.UserRole)
         self.ui.listWidget.clearSelection()
         for QUrl in urllist:
             path = QUrl.toLocalFile()
@@ -626,12 +625,12 @@ class MainWindow(QMainWindow):
             item_data['path'] = path
             item_id = self.data.add_item(item_data, node_id)
             item = QListWidgetItem(basename)
-            item.setData(Qt.UserRole, item_id)
+            item.setData(Qt.ItemDataRole.UserRole, item_id)
             self.ui.listWidget.addItem(item)
             item.setSelected(True)
         self.listwidget_left_click(item)
         self.ui.listWidget.setCurrentItem(item)
-        self.ui.listWidget.setFocus(Qt.OtherFocusReason)
+        self.ui.listWidget.setFocus(Qt.FocusReason.OtherFocusReason)
         self.window().activateWindow()
         self.set_has_edited()
         self.update_statusbar_left()
@@ -650,7 +649,7 @@ class MainWindow(QMainWindow):
         for item in selected_items:
             row = self.ui.listWidget.row(item)
             self.ui.listWidget.takeItem(row)    # 处理UI界面
-            item_id = item.data(Qt.UserRole)
+            item_id = item.data(Qt.ItemDataRole.UserRole)
             self.data.remove_item(item_id)      # 处理数据删除
         count = self.ui.listWidget.count()
         if count > 0:
@@ -669,7 +668,7 @@ class MainWindow(QMainWindow):
         item = self.ui.listWidget.currentItem()
         if not item:
             return
-        item_id = item.data(Qt.UserRole)
+        item_id = item.data(Qt.ItemDataRole.UserRole)
         item_data = self.data['items'][item_id]
         path = self.ui.textEditPath.toPlainText()
         # 处理数据层
@@ -683,7 +682,7 @@ class MainWindow(QMainWindow):
         item = self.ui.listWidget.currentItem()
         if not item:
             return
-        item_id = item.data(Qt.UserRole)
+        item_id = item.data(Qt.ItemDataRole.UserRole)
         item_data = self.data['items'][item_id]
         comment = self.ui.textEditComment.toPlainText()
         # 处理数据层
@@ -697,7 +696,7 @@ class MainWindow(QMainWindow):
         item = self.ui.listWidget.currentItem()
         if not item:
             return
-        item_id = item.data(Qt.UserRole)
+        item_id = item.data(Qt.ItemDataRole.UserRole)
         item_data = self.data['items'][item_id]
         name = self.ui.lineEditName.text()
         if name == item_data['name']:
@@ -766,7 +765,7 @@ class MainWindow(QMainWindow):
         else:
             item = QTreeWidgetItem(self.tree_item_map[parent_id])
         item.setText(0, name)
-        item.setData(0, Qt.UserRole, node_id)
+        item.setData(0, Qt.ItemDataRole.UserRole, node_id)
         self.tree_item_map[node_id] = item
         for _node_id in self.data['nodes'][node_id]['sub_nodes']:
             self.render_node(_node_id)
@@ -777,7 +776,7 @@ class MainWindow(QMainWindow):
         """
         if item is None:
             return
-        node_id = item.data(0, Qt.UserRole)
+        node_id = item.data(0, Qt.ItemDataRole.UserRole)
         if node_id is None:
             # 在搜索模式中
             return
@@ -788,7 +787,7 @@ class MainWindow(QMainWindow):
         for item_id in item_ids:
             item = self.data['items'][item_id]
             item = QListWidgetItem(item['name'])
-            item.setData(Qt.UserRole, item_id)
+            item.setData(Qt.ItemDataRole.UserRole, item_id)
             self.ui.listWidget.addItem(item)
 
     def listwidget_left_click(self, item=None):
@@ -819,7 +818,7 @@ class MainWindow(QMainWindow):
         return items
 
     def get_listwidget_item_data(self, item):
-        item_id = item.data(Qt.UserRole)
+        item_id = item.data(Qt.ItemDataRole.UserRole)
         item_data = self.data['items'][item_id]
         return item_data
 
@@ -917,19 +916,19 @@ class MainWindow(QMainWindow):
         # 不通过这种方式获取 node_id，则可以实现在搜索状态下
         # 在多个不同的节点上同时复制产生多个项。
         # node = self.ui.treeWidget.currentItem()
-        # node_id = node.data(0, Qt.UserRole)
+        # node_id = node.data(0, Qt.ItemDataRole.UserRole)
         self.ui.listWidget.clearSelection()
         for _item in items:
             item_data = deepcopy(self.get_listwidget_item_data(_item))
             node_id = item_data['parent_id']
             item_id = self.data.add_item(item_data, node_id)
             item = QListWidgetItem(item_data['name'])
-            item.setData(Qt.UserRole, item_id)
+            item.setData(Qt.ItemDataRole.UserRole, item_id)
             self.ui.listWidget.addItem(item)
             item.setSelected(True)
         self.listwidget_left_click(item)
         self.ui.listWidget.setCurrentItem(item)
-        self.ui.listWidget.setFocus(Qt.OtherFocusReason)
+        self.ui.listWidget.setFocus(Qt.FocusReason.OtherFocusReason)
         self.window().activateWindow()
         self.set_has_edited()
         self.update_statusbar_left()
@@ -978,7 +977,7 @@ class MainWindow(QMainWindow):
         if qt_node is None:
             parent_id = 'root'
         else:
-            parent_id = qt_node.data(0, Qt.UserRole)
+            parent_id = qt_node.data(0, Qt.ItemDataRole.UserRole)
         return parent_id
 
     def internal_tree_item_drop(self, payload):
@@ -997,7 +996,7 @@ class MainWindow(QMainWindow):
         # 3. 移动后节点的父节点的 id
         # 4. 移动后在父节点中的位置，也就是下标
         # 两个下标在 UI 层面一下就拿到了。所以需要着重处理的是父节点的问题。
-        node_id = node.data(0, Qt.UserRole)
+        node_id = node.data(0, Qt.ItemDataRole.UserRole)
         new_parent_id = self._get_parent_id(new_parent)
         old_parent_id = self._get_parent_id(old_parent)
         # print(
@@ -1028,7 +1027,7 @@ class MainWindow(QMainWindow):
         if node is None:
             parent_id = 'root'
         else:
-            hover_node_id = node.data(0, Qt.UserRole)
+            hover_node_id = node.data(0, Qt.ItemDataRole.UserRole)
             hover_node = self.data['nodes'][hover_node_id]
             parent_id = hover_node['parent_id']
         # 调用 api 添加数据
@@ -1040,7 +1039,7 @@ class MainWindow(QMainWindow):
         else:
             item = QTreeWidgetItem(node.parent())
         item.setText(0, name)
-        item.setData(0, Qt.UserRole, new_node_id)
+        item.setData(0, Qt.ItemDataRole.UserRole, new_node_id)
         self.ui.treeWidget.setFocus()
         self.ui.treeWidget.setCurrentItem(item)
         # self.tree_item_click(item)
@@ -1056,14 +1055,14 @@ class MainWindow(QMainWindow):
 
         # 数据层面处理
         node = self.ui.treeWidget.currentItem()
-        hover_node_id = node.data(0, Qt.UserRole)
+        hover_node_id = node.data(0, Qt.ItemDataRole.UserRole)
         parent_id = hover_node_id
         new_node_id = self.data.add_node(name, parent_id)
 
         # UI 层面处理
         item = QTreeWidgetItem(node)
         item.setText(0, name)
-        item.setData(0, Qt.UserRole, new_node_id)
+        item.setData(0, Qt.ItemDataRole.UserRole, new_node_id)
         self.ui.treeWidget.setFocus()
         self.ui.treeWidget.setCurrentItem(item)
         # self.tree_item_click(item)
@@ -1072,7 +1071,7 @@ class MainWindow(QMainWindow):
 
     def edit_node_name(self):
         node = self.ui.treeWidget.currentItem()
-        node_id = node.data(0, Qt.UserRole)
+        node_id = node.data(0, Qt.ItemDataRole.UserRole)
         node_data = self.data['nodes'][node_id]
         name = node_data['name']
 
@@ -1098,7 +1097,7 @@ class MainWindow(QMainWindow):
         if flag != QMessageBox.StandardButton.Yes:
             return
         node = self.ui.treeWidget.currentItem()
-        node_id = node.data(0, Qt.UserRole)
+        node_id = node.data(0, Qt.ItemDataRole.UserRole)
 
         # 处理数据层面
         self.data.remove_node(node_id)
@@ -1121,7 +1120,7 @@ class MainWindow(QMainWindow):
 
     def sort_items(self, reverse=False):
         node = self.ui.treeWidget.currentItem()
-        node_id = node.data(0, Qt.UserRole)
+        node_id = node.data(0, Qt.ItemDataRole.UserRole)
         if node_id is None:
             # 搜索模式下，不支持这功能。
             return
