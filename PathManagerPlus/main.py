@@ -100,7 +100,7 @@ class ConfigForm(QDialog):
 
     update_config = Signal(JsonDb)
 
-    def __init__(self, parent=None):
+    def __init__(self, current_config: JsonDb, parent=None):
         super().__init__(parent)
         self.ui = Ui_ConfigForm()
         self.ui.setupUi(self)
@@ -110,8 +110,8 @@ class ConfigForm(QDialog):
             Qt.WindowType.WindowMaximizeButtonHint |
             Qt.WindowType.WindowCloseButtonHint
         )
-
-        self.has_edited = False
+        self.config = current_config
+        self.config_change = JsonDb({})
 
         # set gui icon
         if os.path.exists(PROJECT_ICON_PATH):
@@ -120,11 +120,6 @@ class ConfigForm(QDialog):
         # load data path
         self.ui.lineEditDataPath.setText(PROJECT_PATH)
 
-        # load config file
-        if os.path.exists(CONFIG_FILE):
-            self.config = JsonDb.from_json(CONFIG_FILE)
-        else:
-            self.config = JsonDb({})
         editor_path = self.config.get('editor_path')
         if editor_path:
             self.ui.lineEditEditorPath.setText(editor_path)
@@ -156,8 +151,7 @@ class ConfigForm(QDialog):
 
     def change_name(self):
         name = self.ui.lineEditEditorName.text().strip()
-        self.config['editor_name'] = name
-        self.has_edited = True
+        self.config_change['editor_name'] = name
 
     def choose_editor(self):
         if system == 'Windows':
@@ -176,35 +170,27 @@ class ConfigForm(QDialog):
         name = os.path.basename(path)
         name = name.split('.')[0].title().replace('_', ' ')
         self.ui.lineEditEditorName.setText(name)
-        self.config['editor_path'] = path
-        self.config['editor_name'] = name
-        self.has_edited = True
+        self.config_change['editor_path'] = path
+        self.config_change['editor_name'] = name
 
     def handle_expand_tree(self, checked):
-        self.config['expand_tree_on_startup'] = checked
-        self.has_edited = True
+        self.config_change['expand_tree_on_startup'] = checked
 
     def handle_maximize_window(self, checked):
-        self.config['maximize_window_on_startup'] = checked
-        self.has_edited = True
+        self.config_change['maximize_window_on_startup'] = checked
 
     def handle_hide_toolbar(self, checked):
-        self.config['hide_toolbar'] = checked
-        self.has_edited = True
+        self.config_change['hide_toolbar'] = checked
 
     def handle_hide_statusbar(self, checked):
-        self.config['hide_statusbar'] = checked
-        self.has_edited = True
+        self.config_change['hide_statusbar'] = checked
 
     def cancel(self):
-        del self.config
-        self.has_edited = False
         self.close()
 
     def confirm(self):
-        self.has_edited = False
-        self.update_config.emit(self.config)
-        self.close()
+        self.update_config.emit(self.config_change)
+        self.accept()
 
 
 class AddPathForm(QDialog):
@@ -710,13 +696,12 @@ class MainWindow(QMainWindow):
         self.set_has_edited(True)
 
     def open_config_form(self):
-        self.config_form = ConfigForm(self)
+        self.config_form = ConfigForm(config, self)
         self.config_form.update_config.connect(self.update_config)
         self.config_form.exec_()
 
     def update_config(self, payload):
         config.update(payload)
-        config.to_json(CONFIG_FILE)
         # 这里可能后续还需要有修改字体后更新窗体渲染的代码
         # 支持部分配置功能实时更新
         if 'hide_toolbar' in payload:
