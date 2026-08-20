@@ -696,12 +696,14 @@ class MainWindow(QMainWindow):
         self.set_has_edited(True)
 
     def open_config_form(self):
-        self.config_form = ConfigForm(config, self)
+        self.config_form = ConfigForm(deepcopy(config), self)
         self.config_form.update_config.connect(self.update_config)
         self.config_form.exec_()
 
     def update_config(self, payload):
+        global config
         config.update(payload)
+        config.to_json(CONFIG_FILE)
         # 这里可能后续还需要有修改字体后更新窗体渲染的代码
         # 支持部分配置功能实时更新
         if 'hide_toolbar' in payload:
