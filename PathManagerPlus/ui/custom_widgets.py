@@ -2,7 +2,8 @@ from PySide6.QtCore import (
     Signal,
     QDataStream,
     QIODevice,
-    Qt
+    Qt,
+    QTimer
 )
 from PySide6.QtWidgets import (
     QListWidget,
@@ -126,6 +127,23 @@ class CustomQTreeWidget(QTreeWidget):
         super().__init__(*args, **kwargs)
         self.setAcceptDrops(True)
 
+        # --- 1. 新增：悬停展开节点的定时器 ---
+        self.hover_expand_timer = QTimer(self)
+        self.hover_expand_timer.setSingleShot(True)  # 只触发一次
+        # 延迟 600 毫秒（可根据习惯自行调整，如 500~800ms）
+        self.hover_expand_timer.setInterval(500)
+        self.hover_expand_timer.timeout.connect(
+            self._auto_expand_hovered_item
+        )
+        self._target_hover_item = None  # 记录当前准备展开的节点
+
+    def _auto_expand_hovered_item(self):
+        """定时器超时后，自动展开目标节点"""
+        if self._target_hover_item and \
+                self._target_hover_item.childCount() > 0:
+            if not self._target_hover_item.isExpanded():
+                self._target_hover_item.setExpanded(True)
+
     def mimeTypes(self):
         mimetypes = super().mimeTypes()
         mimetypes.append('text/uri-list')
@@ -152,7 +170,8 @@ class CustomQTreeWidget(QTreeWidget):
             # 树控件的内部拖拽，使用默认的行为处理模式，保留
             # 拖动时的方框和一些比较人性化的行为。
             super().dragMoveEvent(event)
-        elif isinstance(event.source(), CustomQListWidget):
+        elif isinstance(event.source(), CustomQListWidget) or \
+                event.mimeData().hasUrls():
             event.acceptProposedAction()
             item = self.itemAt(event.pos())
             if item:
@@ -161,24 +180,29 @@ class CustomQTreeWidget(QTreeWidget):
                 item.setSelected(True)
                 # 还需要打开树父节点
                 if item.childCount() > 0 and not item.isExpanded():
-                    item.setExpanded(True)
+                    # 如果移动到了新节点，重新开始计时
+                    if self._target_hover_item != item:
+                        self._target_hover_item = item
+                        self.hover_expand_timer.start()
+                else:
+                    # 如果移动到的节点没有子节点或者已经展开，停止定时器
+                    self.hover_expand_timer.stop()
+                    self._target_hover_item = None
                 # 这里还需要界面更新数据
                 self.updateListValue.emit(item)
-        elif event.mimeData().hasUrls():
-            # 外部拖动文件文件夹进来时的行为
-            event.acceptProposedAction()
-            item = self.itemAt(event.pos())
-            if item:
-                self.setCurrentItem(item)
-                # 或者高亮选中
-                item.setSelected(True)
-                # 还需要打开树父节点
-                if item.childCount() > 0 and not item.isExpanded():
-                    item.setExpanded(True)
-                # 这里还需要界面更新数据
-                self.updateListValue.emit(item)
+            else:
+                self.hover_expand_timer.stop()
+                self._target_hover_item = None
         else:
+            self.hover_expand_timer.stop()
+            self._target_hover_item = None
             event.ignore()
+
+    def dragLeaveEvent(self, event):
+        # 鼠标离开树控件区域，取消展开
+        self.hover_expand_timer.stop()
+        self._target_hover_item = None
+        super().dragLeaveEvent(event)
 
     def handleInternalDropEvent(self, event):
         item = self.currentItem()
@@ -243,6 +267,9 @@ class CustomQTreeWidget(QTreeWidget):
             event.ignore()
 
     def dropEvent(self, event):
+        # 释放拖拽，停止展开定时器
+        self.hover_expand_timer.stop()
+        self._target_hover_item = None
         if event.source() == self:
             # 树控件内部拖拽。
             self.handleInternalDropEvent(event)
